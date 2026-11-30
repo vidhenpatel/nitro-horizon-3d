@@ -133,7 +133,6 @@ const CARS = [
   },
 ];
 
-// 5 Circuits + Unique Procedural Aggressive Soundtrack Config per Map
 const TRACKS = [
   {
     id: 'city',
@@ -309,7 +308,6 @@ const TRACKS = [
   },
 ];
 
-// Garage Showroom Chill-Aggressive Synthwave Theme
 const GARAGE_MUSIC = {
   bpm: 112,
   bassPattern: [55, 0, 55, 0, 65.41, 0, 65.41, 0, 43.65, 0, 43.65, 0, 48.99, 0, 48.99, 55],
@@ -955,7 +953,6 @@ function NitroHorizonGame() {
     swapCarModelInScene(car);
   }, [previewCarId]);
 
-  // Procedural Car SFX + Multi-Band Rubber Tire Drift + 16-Step Electronic Music Engine
   const audioRef = useRef(null);
 
   const initAudio = () => {
@@ -969,7 +966,6 @@ function NitroHorizonGame() {
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
 
-    // 1. Supercar Engine Stack
     const subOsc = ctx.createOscillator();
     const mainOsc = ctx.createOscillator();
     const screamOsc = ctx.createOscillator();
@@ -1024,7 +1020,6 @@ function NitroHorizonGame() {
     screamOsc.start();
     turboWhineOsc.start();
 
-    // Shared White Noise Buffer
     const bufferSize = ctx.sampleRate * 2;
     const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = noiseBuffer.getChannelData(0);
@@ -1032,7 +1027,6 @@ function NitroHorizonGame() {
       data[i] = Math.random() * 2 - 1;
     }
 
-    // 2. Nitro Jet Turbine
     const nitroNoise = ctx.createBufferSource();
     nitroNoise.buffer = noiseBuffer;
     nitroNoise.loop = true;
@@ -1048,7 +1042,6 @@ function NitroHorizonGame() {
     nitroGain.connect(ctx.destination);
     nitroNoise.start();
 
-    // 3. Original Dual-Band Rubber Tire Drift Howl + Asphalt Friction Hiss
     const driftSource = ctx.createBufferSource();
     driftSource.buffer = noiseBuffer;
     driftSource.loop = true;
@@ -1056,12 +1049,12 @@ function NitroHorizonGame() {
     const tireHowlLow = ctx.createBiquadFilter();
     tireHowlLow.type = 'bandpass';
     tireHowlLow.frequency.value = 1380;
-    tireHowlLow.Q.value = 18.0; // High-Q rubber resonance
+    tireHowlLow.Q.value = 18.0;
 
     const tireHowlHigh = ctx.createBiquadFilter();
     tireHowlHigh.type = 'bandpass';
     tireHowlHigh.frequency.value = 2420;
-    tireHowlHigh.Q.value = 22.0; // Harmonic tire squeal overtone
+    tireHowlHigh.Q.value = 22.0;
 
     const asphaltScrub = ctx.createBiquadFilter();
     asphaltScrub.type = 'highpass';
@@ -1084,7 +1077,6 @@ function NitroHorizonGame() {
     screechGain.connect(ctx.destination);
     driftSource.start();
 
-    // 4. Master Music Bus
     const musicMasterGain = ctx.createGain();
     musicMasterGain.gain.value = 0.14;
     musicMasterGain.connect(ctx.destination);
@@ -1108,7 +1100,6 @@ function NitroHorizonGame() {
     };
   };
 
-  // Start Garage Music automatically on first user click anywhere on the page
   useEffect(() => {
     const unlockOnGesture = () => {
       initAudio();
@@ -1118,7 +1109,6 @@ function NitroHorizonGame() {
     return () => window.removeEventListener('pointerdown', unlockOnGesture);
   }, []);
 
-  // 16-Step Procedural Music Sequencer (Plays Garage Theme in Menu, Map-Specific Aggressive Track in Race)
   useEffect(() => {
     let stepIndex = 0;
     const tickMusic = () => {
@@ -1131,10 +1121,9 @@ function NitroHorizonGame() {
 
       const isGarage = mode === 'menu';
       const trackTheme = isGarage ? GARAGE_MUSIC : selectedTrackRef.current;
-      const stepDurationSec = 60 / trackTheme.bpm / 4; // 16th-note pulse
+      const stepDurationSec = 60 / trackTheme.bpm / 4;
       const now = ctx.currentTime;
 
-      // Kick Drum on beats 0, 4, 8, 12 (plus aggressive syncopated kicks in race mode)
       const isKickStep =
         stepIndex % 4 === 0 || (!isGarage && (stepIndex === 14 || (trackTheme.id === 'jungle' && stepIndex === 10)));
       if (isKickStep) {
@@ -1151,7 +1140,6 @@ function NitroHorizonGame() {
         kickOsc.stop(now + 0.16);
       }
 
-      // Snare / Clap on steps 4 and 12
       if (stepIndex === 4 || stepIndex === 12) {
         const snareSrc = ctx.createBufferSource();
         snareSrc.buffer = noiseBuffer;
@@ -1168,7 +1156,6 @@ function NitroHorizonGame() {
         snareSrc.stop(now + 0.13);
       }
 
-      // Crisp 16th-note Hi-Hat
       if (stepIndex % 2 === 1 || (!isGarage && stepIndex % 4 === 2)) {
         const hatSrc = ctx.createBufferSource();
         hatSrc.buffer = noiseBuffer;
@@ -1185,7 +1172,6 @@ function NitroHorizonGame() {
         hatSrc.stop(now + 0.045);
       }
 
-      // Aggressive Synth Bassline
       const bassHz = trackTheme.bassPattern[stepIndex % trackTheme.bassPattern.length];
       if (bassHz > 0) {
         const bassOsc = ctx.createOscillator();
@@ -1209,7 +1195,6 @@ function NitroHorizonGame() {
         bassOsc.stop(now + stepDurationSec * 0.95);
       }
 
-      // Lead Synth / Phonk Cowbell / Trance Arp
       const leadHz = trackTheme.leadPattern[stepIndex % trackTheme.leadPattern.length];
       if (leadHz > 0) {
         const leadOsc = ctx.createOscillator();
@@ -1627,7 +1612,78 @@ function NitroHorizonGame() {
     rightFlame.position.set(0.52, 0.46, 2.15);
     rightFlame.visible = false;
 
-    modelHolder.add(leftFlame, rightFlame);
+    // Glowing Red Brake Taillights + Ground Tail-Glow locked inside modelHolder
+    const tailBarGeo = new THREE.BoxGeometry(0.56, 0.14, 0.08);
+    const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+    const leftBrakeLight = new THREE.Mesh(tailBarGeo, tailMat);
+    leftBrakeLight.position.set(-0.68, 0.62, 2.24);
+    const rightBrakeLight = new THREE.Mesh(tailBarGeo, tailMat);
+    rightBrakeLight.position.set(0.68, 0.62, 2.24);
+
+    const brakeGlowGeo = new THREE.PlaneGeometry(0.95, 0.55);
+    const brakeGlowMat = new THREE.MeshBasicMaterial({
+      color: 0xdc2626,
+      transparent: true,
+      opacity: 0.25,
+      side: THREE.DoubleSide,
+    });
+    const leftBrakeHalo = new THREE.Mesh(brakeGlowGeo, brakeGlowMat);
+    leftBrakeHalo.position.set(-0.68, 0.62, 2.3);
+    const rightBrakeHalo = new THREE.Mesh(brakeGlowGeo, brakeGlowMat);
+    rightBrakeHalo.position.set(0.68, 0.62, 2.3);
+
+    modelHolder.add(
+      leftFlame,
+      rightFlame,
+      leftBrakeLight,
+      rightBrakeLight,
+      leftBrakeHalo,
+      rightBrakeHalo
+    );
+
+    // White Tire Drift Smoke Particle Pool (64 billowing smoke clouds behind rear wheels)
+    const smokePool = [];
+    const smokeGeo = new THREE.SphereGeometry(0.32, 7, 6);
+    for (let i = 0; i < 64; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xf8fafc,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const puff = new THREE.Mesh(smokeGeo, mat);
+      puff.visible = false;
+      scene.add(puff);
+      smokePool.push({
+        mesh: puff,
+        mat,
+        vel: new THREE.Vector3(),
+        life: 0,
+        maxLife: 28,
+      });
+    }
+
+    let smokeCursor = 0;
+    const tempTireWorldPos = new THREE.Vector3();
+    const spawnTireSmoke = (localWheelOffset) => {
+      const p = smokePool[smokeCursor];
+      smokeCursor = (smokeCursor + 1) % smokePool.length;
+
+      tempTireWorldPos.copy(localWheelOffset);
+      modelHolder.localToWorld(tempTireWorldPos);
+
+      p.mesh.visible = true;
+      p.mesh.position.copy(tempTireWorldPos);
+      p.mesh.scale.setScalar(0.65 + Math.random() * 0.35);
+      p.mat.opacity = 0.62;
+      p.vel.set(
+        (Math.random() - 0.5) * 0.14,
+        0.055 + Math.random() * 0.05,
+        (Math.random() - 0.5) * 0.14
+      );
+      p.life = 26 + Math.floor(Math.random() * 10);
+      p.maxLife = p.life;
+    };
 
     const debrisPool = [];
     const shardGeo = new THREE.BoxGeometry(0.35, 0.14, 0.45);
@@ -1783,6 +1839,9 @@ function NitroHorizonGame() {
     let elapsedRaceMs = 0;
     let lastFrameTime = performance.now();
 
+    const rearLeftWheelOffset = new THREE.Vector3(-0.92, 0.25, 1.55);
+    const rearRightWheelOffset = new THREE.Vector3(0.92, 0.25, 1.55);
+
     const samplePoints = trackCurve.getPoints(360);
 
     const stopContinuousAudio = () => {
@@ -1833,6 +1892,17 @@ function NitroHorizonGame() {
 
       const mode = gameStateRef.current;
 
+      // Update Tire Smoke Clouds
+      smokePool.forEach((p) => {
+        if (p.life > 0) {
+          p.life -= 1;
+          p.mesh.position.add(p.vel);
+          p.mesh.scale.addScalar(0.055);
+          p.mat.opacity = (p.life / p.maxLife) * 0.58;
+          if (p.life <= 0) p.mesh.visible = false;
+        }
+      });
+
       debrisPool.forEach((d) => {
         if (d.life > 0) {
           d.life -= 1;
@@ -1866,6 +1936,8 @@ function NitroHorizonGame() {
           playerCar.position.z + Math.cos(menuOrbitAngle) * radius
         );
         camera.lookAt(playerCar.position.x, playerCar.position.y + 0.15, playerCar.position.z);
+        tailMat.color.setHex(0x991b1b);
+        brakeGlowMat.opacity = 0.25;
         stopContinuousAudio();
         renderer.render(scene, camera);
         return;
@@ -1900,6 +1972,26 @@ function NitroHorizonGame() {
       const isDrifting = spaceHeld && isSteering && speed > 0.7 && playerCar.position.y <= 0.1;
       const isDiscBraking = spaceHeld && !isSteering;
       const wantsBoost = canDrive && Boolean(keys['ShiftLeft']) && nitro > 2 && forward;
+
+      // Bright Red Brake Taillights whenever drifting/braking with Space or reversing
+      const brakeLightsActive = spaceHeld || reverseKey;
+      if (brakeLightsActive) {
+        tailMat.color.setHex(0xff1e1e);
+        brakeGlowMat.opacity = 0.88;
+        leftBrakeHalo.scale.setScalar(1.35 + Math.random() * 0.12);
+        rightBrakeHalo.scale.setScalar(1.35 + Math.random() * 0.12);
+      } else {
+        tailMat.color.setHex(0x7f1d1d);
+        brakeGlowMat.opacity = 0.16;
+        leftBrakeHalo.scale.setScalar(0.85);
+        rightBrakeHalo.scale.setScalar(0.85);
+      }
+
+      // Emit white tire drift smoke particles behind both rear wheels during Drift or Hard Disc Brake
+      if ((isDrifting || (isDiscBraking && speed > 0.65)) && playerCar.position.y <= 0.1 && !isWrecked) {
+        spawnTireSmoke(rearLeftWheelOffset);
+        spawnTireSmoke(rearRightWheelOffset);
+      }
 
       if (wantsBoost && !wasBoosting) {
         playPerfectNitroSurge();
@@ -2009,7 +2101,6 @@ function NitroHorizonGame() {
         audio.nitroFilter.frequency.setTargetAtTime(750 + rpmNorm * 650, now, 0.05);
         audio.nitroGain.gain.setTargetAtTime(wantsBoost ? 0.13 : 0, now, 0.045);
 
-        // Dynamic rubber tire howl modulation during drifts
         const wobble = Math.sin(nowTime * 0.025) * 95;
         audio.tireHowlLow.frequency.setTargetAtTime(1320 + wobble + speed * 45, now, 0.03);
         audio.tireHowlHigh.frequency.setTargetAtTime(2380 - wobble + speed * 65, now, 0.03);
@@ -2453,7 +2544,7 @@ function NitroHorizonGame() {
                 2. Select Supercar ({unlockedCars.length}/{CARS.length} Unlocked • 3 Random Rivals Picked From Here)
               </span>
               <span className="text-[11px] text-slate-400 hidden sm:block">
-                Drift corners with SPACE + A/D for realistic tire screech & Nitro boost
+                Drift corners with SPACE + A/D for white tire smoke, brake taillights & Nitro boost
               </span>
             </div>
 
