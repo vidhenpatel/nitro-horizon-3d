@@ -39,7 +39,6 @@ class GameErrorBoundary extends React.Component {
   }
 }
 
-// 7-Car Garage Inventory (with per-model axis alignment via modelYawOffset)
 const CARS = [
   {
     id: 'street',
@@ -123,7 +122,7 @@ const CARS = [
     id: 'exotic7',
     name: 'Koenigsegg Jesko Absolut',
     modelPaths: ['/models/car7.glb', '/models/rival3.glb', '/models/car7/scene.gltf'],
-    modelYawOffset: -Math.PI / 2, // Flipped 180 degrees from +PI/2 so the nose faces forward down the track
+    modelYawOffset: -Math.PI / 2,
     price: 7500,
     topSpeed: 5.1,
     accel: 0.084,
@@ -134,11 +133,17 @@ const CARS = [
   },
 ];
 
+// 5 Circuits + Unique Procedural Aggressive Soundtrack Config per Map
 const TRACKS = [
   {
     id: 'city',
     name: 'Neon Metropolis',
     subtitle: 'Midnight Highway • 4.8 KM',
+    musicLabel: 'CYBER DARKSYNTH • 138 BPM',
+    bpm: 138,
+    bassPattern: [55, 55, 110, 55, 65.41, 65.41, 130.81, 65.41, 73.42, 73.42, 146.83, 73.42, 82.41, 73.42, 65.41, 55],
+    leadPattern: [440, 0, 523.25, 659.25, 0, 587.33, 523.25, 0, 659.25, 0, 783.99, 659.25, 587.33, 523.25, 493.88, 0],
+    leadWave: 'sawtooth',
     skyColor: 0x050814,
     fogColor: 0x050814,
     fogDensity: 0.001,
@@ -169,6 +174,11 @@ const TRACKS = [
     id: 'jungle',
     name: 'Emerald Amazon',
     subtitle: 'Rainforest Canopy • 5.4 KM',
+    musicLabel: 'TRIBAL DRUM & BASS • 144 BPM',
+    bpm: 144,
+    bassPattern: [48.99, 0, 48.99, 97.99, 48.99, 0, 58.27, 0, 65.41, 0, 65.41, 130.81, 73.42, 65.41, 58.27, 48.99],
+    leadPattern: [392, 466.16, 0, 587.33, 523.25, 0, 466.16, 392, 523.25, 0, 659.25, 587.33, 523.25, 466.16, 392, 0],
+    leadWave: 'square',
     skyColor: 0x082f23,
     fogColor: 0x082f23,
     fogDensity: 0.0011,
@@ -199,6 +209,11 @@ const TRACKS = [
     id: 'desert',
     name: 'Sahara Canyon',
     subtitle: 'Red Rock Switchbacks • 5.8 KM',
+    musicLabel: 'AGGRESSIVE DRIFT PHONK • 136 BPM',
+    bpm: 136,
+    bassPattern: [43.65, 43.65, 87.31, 43.65, 43.65, 87.31, 51.91, 43.65, 58.27, 58.27, 116.54, 58.27, 65.41, 58.27, 51.91, 43.65],
+    leadPattern: [523.25, 0, 523.25, 622.25, 0, 523.25, 466.16, 0, 587.33, 0, 698.46, 622.25, 523.25, 0, 466.16, 523.25],
+    leadWave: 'triangle',
     skyColor: 0x431407,
     fogColor: 0x431407,
     fogDensity: 0.00095,
@@ -229,6 +244,11 @@ const TRACKS = [
     id: 'arctic',
     name: 'Arctic Glacier',
     subtitle: 'Alpine Ice Peaks • 5.6 KM',
+    musicLabel: 'HIGH-SPEED HARD TRANCE • 148 BPM',
+    bpm: 148,
+    bassPattern: [65.41, 130.81, 65.41, 130.81, 77.78, 155.56, 77.78, 155.56, 87.31, 174.61, 87.31, 174.61, 98.0, 196.0, 87.31, 77.78],
+    leadPattern: [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 523.25, 783.99, 622.25, 783.99, 932.33, 1244.5, 932.33, 783.99, 622.25, 0],
+    leadWave: 'sawtooth',
     skyColor: 0x0c4a6e,
     fogColor: 0xbae6fd,
     fogDensity: 0.0009,
@@ -257,6 +277,11 @@ const TRACKS = [
     id: 'volcano',
     name: 'Volcanic Caldera',
     subtitle: 'Obsidian Lava Ridge • 6.1 KM',
+    musicLabel: 'INDUSTRIAL METAL TECHNO • 154 BPM',
+    bpm: 154,
+    bassPattern: [41.2, 41.2, 41.2, 82.41, 41.2, 41.2, 46.25, 41.2, 41.2, 41.2, 48.99, 41.2, 55.0, 48.99, 46.25, 41.2],
+    leadPattern: [329.63, 329.63, 0, 349.23, 329.63, 0, 392.0, 349.23, 329.63, 0, 440.0, 392.0, 349.23, 329.63, 293.66, 329.63],
+    leadWave: 'sawtooth',
     skyColor: 0x1c0707,
     fogColor: 0x2b0909,
     fogDensity: 0.001,
@@ -283,6 +308,14 @@ const TRACKS = [
     ],
   },
 ];
+
+// Garage Showroom Chill-Aggressive Synthwave Theme
+const GARAGE_MUSIC = {
+  bpm: 112,
+  bassPattern: [55, 0, 55, 0, 65.41, 0, 65.41, 0, 43.65, 0, 43.65, 0, 48.99, 0, 48.99, 55],
+  leadPattern: [220, 0, 261.63, 329.63, 0, 293.66, 261.63, 0, 329.63, 0, 392.0, 329.63, 293.66, 0, 246.94, 0],
+  leadWave: 'triangle',
+};
 
 const TOTAL_LAPS = 2;
 
@@ -763,6 +796,7 @@ function NitroHorizonGame() {
   const [gameState, setGameState] = useState('menu');
   const [countdownText, setCountdownText] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [musicEnabled, setMusicEnabled] = useState(true);
   const [raceReward, setRaceReward] = useState(0);
   const [finalRaceTime, setFinalRaceTime] = useState('00:00.00');
   const [raceSessionId, setRaceSessionId] = useState(0);
@@ -808,9 +842,11 @@ function NitroHorizonGame() {
 
   const previewCarRef = useRef(previewCar);
   const equippedCarIdRef = useRef(equippedCarId);
+  const selectedTrackRef = useRef(activeTrack);
   const rotateStepsRef = useRef(rotateSteps);
   const gameStateRef = useRef(gameState);
   const soundEnabledRef = useRef(soundEnabled);
+  const musicEnabledRef = useRef(musicEnabled);
 
   useEffect(() => {
     previewCarRef.current = previewCar;
@@ -819,6 +855,10 @@ function NitroHorizonGame() {
   useEffect(() => {
     equippedCarIdRef.current = equippedCarId;
   }, [equippedCarId]);
+
+  useEffect(() => {
+    selectedTrackRef.current = activeTrack;
+  }, [activeTrack]);
 
   useEffect(() => {
     rotateStepsRef.current = rotateSteps;
@@ -831,6 +871,10 @@ function NitroHorizonGame() {
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
+
+  useEffect(() => {
+    musicEnabledRef.current = musicEnabled;
+  }, [musicEnabled]);
 
   useEffect(() => {
     const onPauseKey = (e) => {
@@ -911,14 +955,21 @@ function NitroHorizonGame() {
     swapCarModelInScene(car);
   }, [previewCarId]);
 
+  // Procedural Car SFX + Multi-Band Rubber Tire Drift + 16-Step Electronic Music Engine
   const audioRef = useRef(null);
 
   const initAudio = () => {
-    if (audioRef.current) return;
+    if (audioRef.current) {
+      if (audioRef.current.ctx.state === 'suspended') {
+        audioRef.current.ctx.resume();
+      }
+      return;
+    }
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
 
+    // 1. Supercar Engine Stack
     const subOsc = ctx.createOscillator();
     const mainOsc = ctx.createOscillator();
     const screamOsc = ctx.createOscillator();
@@ -973,6 +1024,7 @@ function NitroHorizonGame() {
     screamOsc.start();
     turboWhineOsc.start();
 
+    // Shared White Noise Buffer
     const bufferSize = ctx.sampleRate * 2;
     const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = noiseBuffer.getChannelData(0);
@@ -980,6 +1032,7 @@ function NitroHorizonGame() {
       data[i] = Math.random() * 2 - 1;
     }
 
+    // 2. Nitro Jet Turbine
     const nitroNoise = ctx.createBufferSource();
     nitroNoise.buffer = noiseBuffer;
     nitroNoise.loop = true;
@@ -995,20 +1048,46 @@ function NitroHorizonGame() {
     nitroGain.connect(ctx.destination);
     nitroNoise.start();
 
-    const screechNoise = ctx.createBufferSource();
-    screechNoise.buffer = noiseBuffer;
-    screechNoise.loop = true;
-    const screechFilter = ctx.createBiquadFilter();
-    screechFilter.type = 'bandpass';
-    screechFilter.frequency.value = 1680;
-    screechFilter.Q.value = 8.5;
+    // 3. Original Dual-Band Rubber Tire Drift Howl + Asphalt Friction Hiss
+    const driftSource = ctx.createBufferSource();
+    driftSource.buffer = noiseBuffer;
+    driftSource.loop = true;
+
+    const tireHowlLow = ctx.createBiquadFilter();
+    tireHowlLow.type = 'bandpass';
+    tireHowlLow.frequency.value = 1380;
+    tireHowlLow.Q.value = 18.0; // High-Q rubber resonance
+
+    const tireHowlHigh = ctx.createBiquadFilter();
+    tireHowlHigh.type = 'bandpass';
+    tireHowlHigh.frequency.value = 2420;
+    tireHowlHigh.Q.value = 22.0; // Harmonic tire squeal overtone
+
+    const asphaltScrub = ctx.createBiquadFilter();
+    asphaltScrub.type = 'highpass';
+    asphaltScrub.frequency.value = 3400;
+
+    const scrubGain = ctx.createGain();
+    scrubGain.gain.value = 0.18;
+
     const screechGain = ctx.createGain();
     screechGain.gain.value = 0;
 
-    screechNoise.connect(screechFilter);
-    screechFilter.connect(screechGain);
+    driftSource.connect(tireHowlLow);
+    driftSource.connect(tireHowlHigh);
+    driftSource.connect(asphaltScrub);
+    asphaltScrub.connect(scrubGain);
+
+    tireHowlLow.connect(screechGain);
+    tireHowlHigh.connect(screechGain);
+    scrubGain.connect(screechGain);
     screechGain.connect(ctx.destination);
-    screechNoise.start();
+    driftSource.start();
+
+    // 4. Master Music Bus
+    const musicMasterGain = ctx.createGain();
+    musicMasterGain.gain.value = 0.14;
+    musicMasterGain.connect(ctx.destination);
 
     audioRef.current = {
       ctx,
@@ -1022,9 +1101,139 @@ function NitroHorizonGame() {
       masterEngineGain,
       nitroFilter,
       nitroGain,
+      tireHowlLow,
+      tireHowlHigh,
       screechGain,
+      musicMasterGain,
     };
   };
+
+  // Start Garage Music automatically on first user click anywhere on the page
+  useEffect(() => {
+    const unlockOnGesture = () => {
+      initAudio();
+      window.removeEventListener('pointerdown', unlockOnGesture);
+    };
+    window.addEventListener('pointerdown', unlockOnGesture);
+    return () => window.removeEventListener('pointerdown', unlockOnGesture);
+  }, []);
+
+  // 16-Step Procedural Music Sequencer (Plays Garage Theme in Menu, Map-Specific Aggressive Track in Race)
+  useEffect(() => {
+    let stepIndex = 0;
+    const tickMusic = () => {
+      if (!musicEnabledRef.current || !audioRef.current) return;
+      const { ctx, noiseBuffer, musicMasterGain } = audioRef.current;
+      if (ctx.state !== 'running') return;
+
+      const mode = gameStateRef.current;
+      if (mode === 'paused') return;
+
+      const isGarage = mode === 'menu';
+      const trackTheme = isGarage ? GARAGE_MUSIC : selectedTrackRef.current;
+      const stepDurationSec = 60 / trackTheme.bpm / 4; // 16th-note pulse
+      const now = ctx.currentTime;
+
+      // Kick Drum on beats 0, 4, 8, 12 (plus aggressive syncopated kicks in race mode)
+      const isKickStep =
+        stepIndex % 4 === 0 || (!isGarage && (stepIndex === 14 || (trackTheme.id === 'jungle' && stepIndex === 10)));
+      if (isKickStep) {
+        const kickOsc = ctx.createOscillator();
+        const kickGain = ctx.createGain();
+        kickOsc.type = 'sine';
+        kickOsc.frequency.setValueAtTime(145, now);
+        kickOsc.frequency.exponentialRampToValueAtTime(34, now + 0.14);
+        kickGain.gain.setValueAtTime(isGarage ? 0.35 : 0.48, now);
+        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        kickOsc.connect(kickGain);
+        kickGain.connect(musicMasterGain);
+        kickOsc.start(now);
+        kickOsc.stop(now + 0.16);
+      }
+
+      // Snare / Clap on steps 4 and 12
+      if (stepIndex === 4 || stepIndex === 12) {
+        const snareSrc = ctx.createBufferSource();
+        snareSrc.buffer = noiseBuffer;
+        const snareFilter = ctx.createBiquadFilter();
+        snareFilter.type = 'bandpass';
+        snareFilter.frequency.value = 1400;
+        const snareGain = ctx.createGain();
+        snareGain.gain.setValueAtTime(isGarage ? 0.16 : 0.28, now);
+        snareGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        snareSrc.connect(snareFilter);
+        snareFilter.connect(snareGain);
+        snareGain.connect(musicMasterGain);
+        snareSrc.start(now);
+        snareSrc.stop(now + 0.13);
+      }
+
+      // Crisp 16th-note Hi-Hat
+      if (stepIndex % 2 === 1 || (!isGarage && stepIndex % 4 === 2)) {
+        const hatSrc = ctx.createBufferSource();
+        hatSrc.buffer = noiseBuffer;
+        const hatFilter = ctx.createBiquadFilter();
+        hatFilter.type = 'highpass';
+        hatFilter.frequency.value = 6500;
+        const hatGain = ctx.createGain();
+        hatGain.gain.setValueAtTime(stepIndex % 4 === 2 ? 0.12 : 0.06, now);
+        hatGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        hatSrc.connect(hatFilter);
+        hatFilter.connect(hatGain);
+        hatGain.connect(musicMasterGain);
+        hatSrc.start(now);
+        hatSrc.stop(now + 0.045);
+      }
+
+      // Aggressive Synth Bassline
+      const bassHz = trackTheme.bassPattern[stepIndex % trackTheme.bassPattern.length];
+      if (bassHz > 0) {
+        const bassOsc = ctx.createOscillator();
+        const bassFilter = ctx.createBiquadFilter();
+        const bassGain = ctx.createGain();
+        bassOsc.type = 'sawtooth';
+        bassOsc.frequency.setValueAtTime(bassHz, now);
+
+        bassFilter.type = 'lowpass';
+        bassFilter.frequency.setValueAtTime(isGarage ? 320 : 620, now);
+        bassFilter.frequency.exponentialRampToValueAtTime(140, now + stepDurationSec * 0.9);
+        bassFilter.Q.value = 3.5;
+
+        bassGain.gain.setValueAtTime(isGarage ? 0.22 : 0.3, now);
+        bassGain.gain.exponentialRampToValueAtTime(0.001, now + stepDurationSec * 0.95);
+
+        bassOsc.connect(bassFilter);
+        bassFilter.connect(bassGain);
+        bassGain.connect(musicMasterGain);
+        bassOsc.start(now);
+        bassOsc.stop(now + stepDurationSec * 0.95);
+      }
+
+      // Lead Synth / Phonk Cowbell / Trance Arp
+      const leadHz = trackTheme.leadPattern[stepIndex % trackTheme.leadPattern.length];
+      if (leadHz > 0) {
+        const leadOsc = ctx.createOscillator();
+        const leadGain = ctx.createGain();
+        leadOsc.type = trackTheme.leadWave || 'sawtooth';
+        leadOsc.frequency.setValueAtTime(leadHz, now);
+
+        leadGain.gain.setValueAtTime(isGarage ? 0.08 : 0.12, now);
+        leadGain.gain.exponentialRampToValueAtTime(0.001, now + stepDurationSec * 1.1);
+
+        leadOsc.connect(leadGain);
+        leadGain.connect(musicMasterGain);
+        leadOsc.start(now);
+        leadOsc.stop(now + stepDurationSec * 1.1);
+      }
+
+      stepIndex = (stepIndex + 1) % 16;
+    };
+
+    const currentBpm = gameState === 'menu' ? GARAGE_MUSIC.bpm : activeTrack.bpm;
+    const intervalMs = (60 / currentBpm / 4) * 1000;
+    const timer = setInterval(tickMusic, intervalMs);
+    return () => clearInterval(timer);
+  }, [gameState, selectedTrackId, musicEnabled]);
 
   const playEngineIgnition = () => {
     if (!soundEnabledRef.current || !audioRef.current) return;
@@ -1225,7 +1434,6 @@ function NitroHorizonGame() {
     setRaceSessionId((s) => s + 1);
     setPreviewCarId(equippedCarId);
     initAudio();
-    if (audioRef.current?.ctx.state === 'suspended') audioRef.current.ctx.resume();
 
     playEngineIgnition();
 
@@ -1800,7 +2008,16 @@ function NitroHorizonGame() {
 
         audio.nitroFilter.frequency.setTargetAtTime(750 + rpmNorm * 650, now, 0.05);
         audio.nitroGain.gain.setTargetAtTime(wantsBoost ? 0.13 : 0, now, 0.045);
-        audio.screechGain.gain.setTargetAtTime(isTireScreeching ? (isDrifting ? 0.052 : 0.036) : 0, now, 0.035);
+
+        // Dynamic rubber tire howl modulation during drifts
+        const wobble = Math.sin(nowTime * 0.025) * 95;
+        audio.tireHowlLow.frequency.setTargetAtTime(1320 + wobble + speed * 45, now, 0.03);
+        audio.tireHowlHigh.frequency.setTargetAtTime(2380 - wobble + speed * 65, now, 0.03);
+        audio.screechGain.gain.setTargetAtTime(
+          isTireScreeching ? (isDrifting ? 0.14 : 0.08) : 0,
+          now,
+          0.035
+        );
       } else {
         stopContinuousAudio();
       }
@@ -2136,7 +2353,7 @@ function NitroHorizonGame() {
           <div className="flex flex-wrap justify-between items-start gap-4 pointer-events-auto">
             <div>
               <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold tracking-widest uppercase mb-1">
-                5 Maps • 7-Car Garage • Power Drift & Nitro Controls
+                {activeTrack.musicLabel}
               </div>
               <h1 className="text-3xl md:text-5xl font-black italic tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-white to-fuchsia-500">
                 NITRO HORIZON 3D
@@ -2157,9 +2374,19 @@ function NitroHorizonGame() {
               <button
                 onClick={() => setRotateSteps((r) => (r + 1) % 4)}
                 className="px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 text-xs font-bold hover:border-cyan-400 transition cursor-pointer"
-                title="Rotate 3D model in 90° steps if facing sideways or backwards"
+                title="Rotate 3D model in 90° steps"
               >
                 🔄 ROTATE 90°
+              </button>
+
+              <button
+                onClick={() => {
+                  initAudio();
+                  setMusicEnabled(!musicEnabled);
+                }}
+                className="px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 text-xs font-bold hover:border-fuchsia-400 transition cursor-pointer"
+              >
+                {musicEnabled ? '🎵 BGM ON' : '🎵 BGM OFF'}
               </button>
 
               <button
@@ -2185,7 +2412,7 @@ function NitroHorizonGame() {
           <div className="w-full max-w-6xl mx-auto bg-slate-900/90 border border-slate-700/80 backdrop-blur-md p-4 rounded-2xl shadow-2xl pointer-events-auto">
             <div className="mb-3 pb-2.5 border-b border-slate-800">
               <div className="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
-                1. Select Circuit Location (5 Maps)
+                1. Select Circuit Location (Each Map Plays a Different Aggressive Track)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                 {TRACKS.map((track) => {
@@ -2226,7 +2453,7 @@ function NitroHorizonGame() {
                 2. Select Supercar ({unlockedCars.length}/{CARS.length} Unlocked • 3 Random Rivals Picked From Here)
               </span>
               <span className="text-[11px] text-slate-400 hidden sm:block">
-                Drift corners with SPACE + A/D to recharge Nitro
+                Drift corners with SPACE + A/D for realistic tire screech & Nitro boost
               </span>
             </div>
 
@@ -2396,6 +2623,12 @@ function NitroHorizonGame() {
                   className="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-cyan-400 text-white text-xs font-black tracking-wider transition cursor-pointer disabled:opacity-40"
                 >
                   {gameState === 'paused' ? '▶ RESUME' : '⏸ PAUSE'}
+                </button>
+                <button
+                  onClick={() => setMusicEnabled(!musicEnabled)}
+                  className="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-fuchsia-400 text-slate-200 text-xs font-bold transition cursor-pointer"
+                >
+                  {musicEnabled ? '🎵 BGM ON' : '🎵 BGM OFF'}
                 </button>
                 <button
                   onClick={() => setSoundEnabled(!soundEnabled)}
