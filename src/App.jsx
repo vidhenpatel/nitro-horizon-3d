@@ -39,12 +39,13 @@ class GameErrorBoundary extends React.Component {
   }
 }
 
-// 7-Car Garage Inventory (4 Original + 3 New Downloaded .GLB Models)
+// 7-Car Garage Inventory (with per-model axis alignment via modelYawOffset)
 const CARS = [
   {
     id: 'street',
     name: 'Apex Street Coupe',
     modelPaths: ['/models/starter.glb', '/models/starter/scene.gltf'],
+    modelYawOffset: 0,
     price: 0,
     topSpeed: 3.4,
     accel: 0.055,
@@ -57,6 +58,7 @@ const CARS = [
     id: 'muscle',
     name: 'V8 Phantom Muscle',
     modelPaths: ['/models/muscle.glb', '/models/muscle/scene.gltf'],
+    modelYawOffset: 0,
     price: 500,
     topSpeed: 3.7,
     accel: 0.06,
@@ -69,6 +71,7 @@ const CARS = [
     id: 'supercar',
     name: 'Lykan GT Supercar',
     modelPaths: ['/models/sportscar.glb', '/models/sportscar/scene.gltf'],
+    modelYawOffset: 0,
     price: 1200,
     topSpeed: 4.0,
     accel: 0.065,
@@ -81,6 +84,7 @@ const CARS = [
     id: 'hypercar',
     name: 'Zenith F1 Hypercar',
     modelPaths: ['/models/hypercar.glb', '/models/hypercar/scene.gltf'],
+    modelYawOffset: 0,
     price: 2500,
     topSpeed: 4.3,
     accel: 0.07,
@@ -93,6 +97,7 @@ const CARS = [
     id: 'exotic5',
     name: 'Aventador SVJ Roadster',
     modelPaths: ['/models/car5.glb', '/models/rival1.glb', '/models/car5/scene.gltf'],
+    modelYawOffset: 0,
     price: 3800,
     topSpeed: 4.55,
     accel: 0.074,
@@ -105,6 +110,7 @@ const CARS = [
     id: 'exotic6',
     name: 'Bugatti Chiron Pur Sport',
     modelPaths: ['/models/car6.glb', '/models/rival2.glb', '/models/car6/scene.gltf'],
+    modelYawOffset: 0,
     price: 5500,
     topSpeed: 4.8,
     accel: 0.078,
@@ -117,6 +123,7 @@ const CARS = [
     id: 'exotic7',
     name: 'Koenigsegg Jesko Absolut',
     modelPaths: ['/models/car7.glb', '/models/rival3.glb', '/models/car7/scene.gltf'],
+    modelYawOffset: -Math.PI / 2, // Flipped 180 degrees from +PI/2 so the nose faces forward down the track
     price: 7500,
     topSpeed: 5.1,
     accel: 0.084,
@@ -454,7 +461,7 @@ function buildSleekCarMesh(colorHex) {
   return group;
 }
 
-function prepareNormalizedGLBModel(rawScene, flipModel) {
+function prepareNormalizedGLBModel(rawScene, extraYawRad = 0) {
   const wrapper = new THREE.Group();
   const model = SkeletonUtils.clone(rawScene);
 
@@ -472,7 +479,8 @@ function prepareNormalizedGLBModel(rawScene, flipModel) {
   model.position.z -= center.z;
   model.position.y -= scaledBox.min.y;
 
-  wrapper.rotation.y = flipModel ? 0 : Math.PI;
+  wrapper.userData.baseYaw = Math.PI + extraYawRad;
+  wrapper.rotation.y = wrapper.userData.baseYaw;
   wrapper.userData.isGLBWrapper = true;
   wrapper.add(model);
   return wrapper;
@@ -717,7 +725,6 @@ function populateBiomeScenery(envGroup, trackId, trackCurve, roadWidth) {
   }
 }
 
-// Pick 3 random distinct cars from the 7-car garage inventory (excluding the player's equipped car)
 function pickRandomThreeRivals(playerCarId) {
   const pool = CARS.filter((c) => c.id !== playerCarId);
   for (let i = pool.length - 1; i > 0; i--) {
@@ -751,7 +758,7 @@ function NitroHorizonGame() {
   const [equippedCarId, setEquippedCarId] = useState('street');
   const [previewCarId, setPreviewCarId] = useState('street');
   const [selectedTrackId, setSelectedTrackId] = useState('city');
-  const [flipCarModel, setFlipCarModel] = useState(false);
+  const [rotateSteps, setRotateSteps] = useState(0);
   const [modelStatus, setModelStatus] = useState('LOADING...');
   const [gameState, setGameState] = useState('menu');
   const [countdownText, setCountdownText] = useState('');
@@ -770,6 +777,7 @@ function NitroHorizonGame() {
     gear: 1,
     nitro: 100,
     isBoosting: false,
+    isDrifting: false,
     score: 0,
     lap: 1,
     position: 1,
@@ -800,7 +808,7 @@ function NitroHorizonGame() {
 
   const previewCarRef = useRef(previewCar);
   const equippedCarIdRef = useRef(equippedCarId);
-  const flipRef = useRef(flipCarModel);
+  const rotateStepsRef = useRef(rotateSteps);
   const gameStateRef = useRef(gameState);
   const soundEnabledRef = useRef(soundEnabled);
 
@@ -813,8 +821,8 @@ function NitroHorizonGame() {
   }, [equippedCarId]);
 
   useEffect(() => {
-    flipRef.current = flipCarModel;
-  }, [flipCarModel]);
+    rotateStepsRef.current = rotateSteps;
+  }, [rotateSteps]);
 
   useEffect(() => {
     gameStateRef.current = gameState;
@@ -882,7 +890,8 @@ function NitroHorizonGame() {
             carMeshSlot.remove(carMeshSlot.children[0]);
           }
 
-          const wrapper = prepareNormalizedGLBModel(gltf.scene, flipRef.current);
+          const totalYaw = (carSpec.modelYawOffset || 0) + rotateStepsRef.current * (Math.PI / 2);
+          const wrapper = prepareNormalizedGLBModel(gltf.scene, totalYaw);
           carMeshSlot.add(wrapper);
           setModelStatus('3D MODEL READY');
         },
@@ -897,6 +906,7 @@ function NitroHorizonGame() {
   };
 
   useEffect(() => {
+    setRotateSteps(0);
     const car = CARS.find((c) => c.id === previewCarId) || CARS[0];
     swapCarModelInScene(car);
   }, [previewCarId]);
@@ -1481,7 +1491,6 @@ function NitroHorizonGame() {
       pickups.push(pickup);
     }
 
-    // Pick 3 random distinct cars from the 7-car garage inventory as AI rivals
     const chosenRivals = pickRandomThreeRivals(equippedCarIdRef.current);
     const LANE_SLOTS = [-8.5, -3.0, 3.0, 8.5];
     const bots = chosenRivals.map((rivalCar, idx) => ({
@@ -1514,7 +1523,7 @@ function NitroHorizonGame() {
             while (b.mesh.children.length > 0) {
               b.mesh.remove(b.mesh.children[0]);
             }
-            const botModel = prepareNormalizedGLBModel(gltf.scene, flipRef.current);
+            const botModel = prepareNormalizedGLBModel(gltf.scene, b.carSpec.modelYawOffset || 0);
             b.mesh.add(botModel);
           },
           undefined,
@@ -1525,13 +1534,20 @@ function NitroHorizonGame() {
     });
 
     const keys = {};
-    const onKeyDown = (e) => (keys[e.code] = true);
-    const onKeyUp = (e) => (keys[e.code] = false);
+    const onKeyDown = (e) => {
+      if (e.code === 'Space') e.preventDefault();
+      keys[e.code] = true;
+    };
+    const onKeyUp = (e) => {
+      keys[e.code] = false;
+    };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
 
     let speed = 0;
     let heading = Math.PI;
+    let driftBodyAngle = 0;
+    let driftRollAngle = 0;
     let velocityY = 0;
     let nitro = 100;
     let score = 0;
@@ -1549,7 +1565,7 @@ function NitroHorizonGame() {
 
     let currentLap = 1;
     let passedCheckpoint = false;
-    let lastFlip = flipRef.current;
+    let lastRotateSteps = rotateStepsRef.current;
     let lastGear = 1;
     let wasBoosting = false;
     let wasForward = false;
@@ -1579,6 +1595,8 @@ function NitroHorizonGame() {
       wreckDriftDir = Math.random() < 0.5 ? -1 : 1;
       cameraShake = 1.1;
       activeStunt = null;
+      driftBodyAngle = 0;
+      driftRollAngle = 0;
       playerCar.position.y = 0;
       velocityY = 0;
       modelHolder.rotation.set(0, 0, 0);
@@ -1594,19 +1612,14 @@ function NitroHorizonGame() {
       const dtMs = Math.min(100, Math.max(0, nowTime - lastFrameTime));
       lastFrameTime = nowTime;
 
-      if (lastFlip !== flipRef.current) {
-        lastFlip = flipRef.current;
+      if (lastRotateSteps !== rotateStepsRef.current) {
+        lastRotateSteps = rotateStepsRef.current;
+        const specOffset = previewCarRef.current.modelYawOffset || 0;
+        const updatedYaw = Math.PI + specOffset + rotateStepsRef.current * (Math.PI / 2);
         carMeshSlot.children.forEach((child) => {
           if (child.userData?.isGLBWrapper) {
-            child.rotation.y = flipRef.current ? 0 : Math.PI;
+            child.rotation.y = updatedYaw;
           }
-        });
-        bots.forEach((b) => {
-          b.mesh.children.forEach((child) => {
-            if (child.userData?.isGLBWrapper) {
-              child.rotation.y = flipRef.current ? 0 : Math.PI;
-            }
-          });
         });
       }
 
@@ -1670,10 +1683,15 @@ function NitroHorizonGame() {
 
       const wantsThrottle = keys['KeyW'] || keys['ArrowUp'];
       const forward = canDrive && wantsThrottle;
-      const brake = canDrive && (keys['KeyS'] || keys['ArrowDown']);
+      const reverseKey = canDrive && (keys['KeyS'] || keys['ArrowDown']);
       const left = canDrive && (keys['KeyA'] || keys['ArrowLeft']);
       const right = canDrive && (keys['KeyD'] || keys['ArrowRight']);
-      const wantsBoost = canDrive && keys['Space'] && nitro > 2 && forward;
+
+      const spaceHeld = canDrive && Boolean(keys['Space']);
+      const isSteering = left || right;
+      const isDrifting = spaceHeld && isSteering && speed > 0.7 && playerCar.position.y <= 0.1;
+      const isDiscBraking = spaceHeld && !isSteering;
+      const wantsBoost = canDrive && Boolean(keys['ShiftLeft']) && nitro > 2 && forward;
 
       if (wantsBoost && !wasBoosting) {
         playPerfectNitroSurge();
@@ -1712,15 +1730,24 @@ function NitroHorizonGame() {
           speed = 1.2;
           velocityY = 0;
           activeStunt = null;
+          driftBodyAngle = 0;
+          driftRollAngle = 0;
           modelHolder.rotation.set(0, 0, 0);
           modelHolder.position.set(0, 0, 0);
           respawnInvulnTimer = 90;
         }
       } else {
         const maxSpeed = wantsBoost ? spec.nitroPower : spec.topSpeed;
-        if (forward) {
+        if (isDiscBraking) {
+          speed = THREE.MathUtils.lerp(speed, 0, 0.13);
+        } else if (isDrifting) {
+          const driftTarget = Math.max(spec.topSpeed * 0.86, speed * 0.985);
+          speed = THREE.MathUtils.lerp(speed, driftTarget, 0.05);
+          nitro = Math.min(100, nitro + 0.38);
+          score += 3;
+        } else if (forward) {
           speed = THREE.MathUtils.lerp(speed, maxSpeed, wantsBoost ? spec.accel * 1.9 : spec.accel);
-        } else if (brake) {
+        } else if (reverseKey) {
           speed = THREE.MathUtils.lerp(speed, -1.2, 0.07);
         } else {
           speed = THREE.MathUtils.lerp(speed, 0, 0.025);
@@ -1730,7 +1757,7 @@ function NitroHorizonGame() {
       if (wantsBoost) {
         nitro = Math.max(0, nitro - 0.5);
         score += 3;
-      } else {
+      } else if (!isDrifting) {
         nitro = Math.min(100, nitro + 0.18);
       }
 
@@ -1747,7 +1774,9 @@ function NitroHorizonGame() {
       }
       lastGear = gear;
 
-      const isTurningHard = (left || right) && speed > 2.0 && playerCar.position.y <= 0.05;
+      const isTireScreeching =
+        (isDrifting || (isDiscBraking && speed > 0.6) || (isSteering && speed > 2.2)) &&
+        playerCar.position.y <= 0.1;
 
       if (soundEnabledRef.current && (mode === 'racing' || mode === 'countdown') && !isWrecked && audioRef.current) {
         const audio = audioRef.current;
@@ -1771,7 +1800,7 @@ function NitroHorizonGame() {
 
         audio.nitroFilter.frequency.setTargetAtTime(750 + rpmNorm * 650, now, 0.05);
         audio.nitroGain.gain.setTargetAtTime(wantsBoost ? 0.13 : 0, now, 0.045);
-        audio.screechGain.gain.setTargetAtTime(isTurningHard ? 0.036 : 0, now, 0.035);
+        audio.screechGain.gain.setTargetAtTime(isTireScreeching ? (isDrifting ? 0.052 : 0.036) : 0, now, 0.035);
       } else {
         stopContinuousAudio();
       }
@@ -1785,11 +1814,21 @@ function NitroHorizonGame() {
         rightFlame.scale.set(pulseXY, pulseXY, pulseZ);
       }
 
+      const turnDir = (left ? 1 : 0) - (right ? 1 : 0);
       if (Math.abs(speed) > 0.05 && !isWrecked) {
-        const turnDir = (left ? 1 : 0) - (right ? 1 : 0);
-        heading += turnDir * spec.handling * (speed > 0 ? 1 : -1);
+        const turnMultiplier = isDrifting ? 1.65 : 1.0;
+        heading += turnDir * spec.handling * turnMultiplier * (speed > 0 ? 1 : -1);
       }
       playerCar.rotation.y = heading - Math.PI;
+
+      if (!isWrecked && !activeStunt) {
+        const targetDriftYaw = isDrifting ? turnDir * 0.36 : turnDir * 0.05;
+        const targetDriftRoll = isDrifting ? -turnDir * 0.11 : -turnDir * 0.03;
+        driftBodyAngle = THREE.MathUtils.lerp(driftBodyAngle, targetDriftYaw, 0.14);
+        driftRollAngle = THREE.MathUtils.lerp(driftRollAngle, targetDriftRoll, 0.14);
+        modelHolder.rotation.y = driftBodyAngle;
+        modelHolder.rotation.z = driftRollAngle;
+      }
 
       playerCar.position.x += Math.sin(heading) * speed;
       playerCar.position.z += Math.cos(heading) * speed;
@@ -1945,14 +1984,22 @@ function NitroHorizonGame() {
           speed > 1.5
         ) {
           stuntAngle = 0;
+          driftBodyAngle = 0;
+          driftRollAngle = 0;
           if (left || right) {
             activeStunt = 'flatspin';
             velocityY = 0.72;
             stuntTargetAngle = Math.PI * 2;
             nitro = Math.min(100, nitro + 35);
-            score += 350;
-            setCoins((c) => c + 35);
-            triggerBanner('360° FLAT SPIN!', '+350 PTS • +35 COINS', 'fuchsia');
+            const bonusPts = spaceHeld ? 400 : 350;
+            const bonusCoins = spaceHeld ? 40 : 35;
+            score += bonusPts;
+            setCoins((c) => c + bonusCoins);
+            triggerBanner(
+              spaceHeld ? 'DRIFT 360° FLAT SPIN!' : '360° FLAT SPIN!',
+              `+${bonusPts} PTS • +${bonusCoins} COINS`,
+              'fuchsia'
+            );
           } else if (wantsBoost) {
             activeStunt = 'mega';
             velocityY = 0.85;
@@ -2040,6 +2087,7 @@ function NitroHorizonGame() {
         gear,
         nitro: Math.round(nitro),
         isBoosting: wantsBoost,
+        isDrifting,
         score,
         lap: currentLap,
         position: currentPosition,
@@ -2088,7 +2136,7 @@ function NitroHorizonGame() {
           <div className="flex flex-wrap justify-between items-start gap-4 pointer-events-auto">
             <div>
               <div className="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold tracking-widest uppercase mb-1">
-                5 Maps • 7-Car Garage • Random 3 Rivals from Garage
+                5 Maps • 7-Car Garage • Power Drift & Nitro Controls
               </div>
               <h1 className="text-3xl md:text-5xl font-black italic tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-white to-fuchsia-500">
                 NITRO HORIZON 3D
@@ -2107,11 +2155,11 @@ function NitroHorizonGame() {
               </div>
 
               <button
-                onClick={() => setFlipCarModel(!flipCarModel)}
+                onClick={() => setRotateSteps((r) => (r + 1) % 4)}
                 className="px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 text-xs font-bold hover:border-cyan-400 transition cursor-pointer"
-                title="Flip 3D model direction if facing backwards"
+                title="Rotate 3D model in 90° steps if facing sideways or backwards"
               >
-                🔄 FLIP 180°
+                🔄 ROTATE 90°
               </button>
 
               <button
@@ -2178,11 +2226,10 @@ function NitroHorizonGame() {
                 2. Select Supercar ({unlockedCars.length}/{CARS.length} Unlocked • 3 Random Rivals Picked From Here)
               </span>
               <span className="text-[11px] text-slate-400 hidden sm:block">
-                Steer on ramps for 360° Flat Spins • Boost on ramps for Double Barrel Rolls
+                Drift corners with SPACE + A/D to recharge Nitro
               </span>
             </div>
 
-            {/* 7-Car Responsive Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-3">
               {CARS.map((car) => {
                 const owned = unlockedCars.includes(car.id);
@@ -2262,9 +2309,10 @@ function NitroHorizonGame() {
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-800">
               <div className="text-xs text-slate-400">
                 <span className="text-white font-bold">WASD / Arrows</span> Drive •{' '}
-                <span className="text-cyan-400 font-bold">SPACE</span> Nitro •{' '}
-                <span className="text-slate-300 font-bold">ESC</span> Pause •{' '}
-                <span className="text-cyan-400 font-bold">{activeTrack.name}</span>
+                <span className="text-cyan-400 font-bold">L-SHIFT</span> Nitro •{' '}
+                <span className="text-fuchsia-400 font-bold">SPACE + A/D</span> Drift •{' '}
+                <span className="text-amber-300 font-bold">SPACE</span> Disc Brake •{' '}
+                <span className="text-slate-300 font-bold">ESC</span> Pause
               </div>
               <button
                 onClick={startRace}
@@ -2417,8 +2465,20 @@ function NitroHorizonGame() {
           <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-4 pointer-events-none">
             <div className="w-72 bg-slate-900/85 border border-slate-700 backdrop-blur-md p-4 rounded-2xl">
               <div className="flex justify-between text-xs font-bold mb-1.5">
-                <span className={hud.isBoosting ? 'text-cyan-400 animate-pulse' : 'text-slate-300'}>
-                  {hud.isBoosting ? 'NITRO OVERDRIVE!' : 'NITRO BOOST [SPACE]'}
+                <span
+                  className={
+                    hud.isBoosting
+                      ? 'text-cyan-400 animate-pulse'
+                      : hud.isDrifting
+                      ? 'text-fuchsia-400 animate-pulse'
+                      : 'text-slate-300'
+                  }
+                >
+                  {hud.isBoosting
+                    ? 'NITRO OVERDRIVE!'
+                    : hud.isDrifting
+                    ? 'POWER DRIFT (+NITRO)'
+                    : 'NITRO [L-SHIFT] • DRIFT [SPACE+A/D]'}
                 </span>
                 <span className="text-cyan-400 font-mono">{hud.nitro}%</span>
               </div>
@@ -2427,6 +2487,8 @@ function NitroHorizonGame() {
                   className={`h-full rounded-full transition-all duration-75 ${
                     hud.isBoosting
                       ? 'bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-amber-400'
+                      : hud.isDrifting
+                      ? 'bg-fuchsia-500'
                       : 'bg-cyan-500'
                   }`}
                   style={{ width: `${hud.nitro}%` }}
